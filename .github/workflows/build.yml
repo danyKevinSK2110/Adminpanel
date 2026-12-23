@@ -12,8 +12,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10'
-      - run: gradle build --no-daemon
+      - name: Build
+        run: |
+          for z in *.zip; do
+            if [ -f "$z" ]; then unzip -o -q "$z" -d "unzipped/${z%.zip}"; fi
+          done
+          f=$(grep -rl --include=gradle.properties 'minecraft_version=1.21' . | head -n 1)
+          if [ -z "$f" ]; then
+            echo "Проект под 1.21 не найден. Файлы в репозитории:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          cd "$(dirname "$f")"
+          gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: adminpanel-jar
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
