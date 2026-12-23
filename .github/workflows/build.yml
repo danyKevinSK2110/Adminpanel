@@ -15,12 +15,14 @@ jobs:
       - name: Build
         run: |
           for z in *.zip; do
-            if [ -f "$z" ]; then unzip -o -q "$z" -d "unzipped/${z%.zip}"; fi
+            if [ -f "$z" ]; then
+              mkdir -p "unzipped/${z%.zip}"
+              unzip -o -q "$z" -d "unzipped/${z%.zip}"
+            fi
           done
           f=$(grep -rl --include=gradle.properties 'minecraft_version=1.21' . | head -n 1)
           if [ -z "$f" ]; then
-            echo "Проект под 1.21 не найден. Файлы в репозитории:"
-            find . -type f -not -path './.git/*'
+            echo "::error::Нет проекта под 1.21. Загрузи adminpanel-mod-1.21.zip в репозиторий."
             exit 1
           fi
           cd "$(dirname "$f")"
